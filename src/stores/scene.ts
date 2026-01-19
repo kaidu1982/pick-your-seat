@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type { Card, MemberName } from '@/components/types';
-import { EVENT_CARD, MemberStep, SceneStep } from '@/components/types';
+import { EVENT_CARD, MEMBER_NAMES, MemberStep, SceneStep } from '@/components/types';
 import { Vector2D } from '@/components/Vector';
 import mitt from 'mitt';
 
@@ -43,6 +43,9 @@ export const useSceneStore = defineStore('scene', () => {
     const currentPlayerNameOrNull = ref<MemberName | null>(null);
     const currentPlayerPosition = ref<Vector2D>(new Vector2D(220, 0));
     const seats = ref<(MemberName | null)[]>(Array(13).fill(null));
+    //2026 AIDEN 자리 고정
+    seats.value[11] = MEMBER_NAMES.AIDEN;
+    
 
     const reset = () => {
         sceneStep.value = 0;
@@ -52,6 +55,12 @@ export const useSceneStore = defineStore('scene', () => {
         cardOrNull.value = null;
         initPlayerPosition();
         seats.value.fill(null);
+        fixAiden();
+    };
+
+    const fixAiden = () => {
+        //2026 AIDEN 자리 고정
+        seats.value[11] = MEMBER_NAMES.AIDEN;
     };
 
     const closeCardLayer = () => {
