@@ -2,7 +2,7 @@
     <div class="member-wraper">
         <div class="header">입장할 멤버를 선택하세요.</div>
         <div class="container">
-            <div class="member-item" v-for="name in NAMES">
+            <div v-for="name in NAMES" :key="name" class="member-item">
                 <div class="member-item-content">
                     <img class="profile-image" :src="`./profile/${name}.svg`" />
                     <span>
@@ -17,15 +17,13 @@
     </div>
 </template>
 <script setup lang="ts">
-//썸네일 3열씩 표시, width X height는 고정으로 표시될거 같다.
-
 import { type MemberName, MemberStep, NAMES } from '@/components/types';
 import { useSceneStore } from '@/stores/scene';
 import { storeToRefs } from 'pinia';
 
 const sceneStore = useSceneStore();
 const { selectPlayerNameOrNull, updatePlayerStep, randomChoiceIndex } = sceneStore;
-const { currentPlayerNameOrNull, seats } = storeToRefs(sceneStore);
+const { seats } = storeToRefs(sceneStore);
 
 const startFindSeat = (name: MemberName) => {
     selectPlayerNameOrNull(name);

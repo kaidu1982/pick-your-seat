@@ -18,7 +18,6 @@
     </div>
 </template>
 <script setup lang="ts">
-import { VBtn } from 'vuetify/components/VBtn';
 import { useSceneStore } from '@/stores/scene';
 const sceneStore = useSceneStore();
 const { nextSceneStep } = sceneStore;

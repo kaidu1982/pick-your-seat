@@ -7,16 +7,16 @@
                     <div>자리를 찾고 있습니다.</div>
                     <div>어디에 앉게 될까요?</div>
                 </div>
-                <radar />
+                <RadarIcon />
                 <template v-if="currentPlayerNameOrNull">
-                    <character
+                    <PlayerCharacter
                         :width="130"
                         :height="240"
                         :name="currentPlayerNameOrNull"
                         :action="MEMBER_ACTION.HI1"
                         v-show="hi1Toggle"
                     />
-                    <character
+                    <PlayerCharacter
                         :width="130"
                         :height="240"
                         :name="currentPlayerNameOrNull"
@@ -33,8 +33,8 @@
                     <div>자리를 찾기가 완료 되었습니다.</div>
                     <div>위치를 확인하세요.</div>
                 </div>
-                <confirm @click="confirmAndNext" :style="{ cursor: 'pointer' }" />
-                <character
+                <ConfirmIcon @click="confirmAndNext" :style="{ cursor: 'pointer' }" />
+                <PlayerCharacter
                     v-if="currentPlayerNameOrNull"
                     :width="130"
                     :height="240"
@@ -46,27 +46,30 @@
     </div>
 </template>
 <script setup lang="ts">
-//썸네일 3열씩 표시, width X height는 고정으로 표시될거 같다.
-
-import Character from '@/components/Character.vue';
-import Confirm from '@/components/icon/confirm.vue';
-import Radar from '@/components/icon/radar.vue';
+import PlayerCharacter from '@/components/PlayerCharacter.vue';
+import ConfirmIcon from '@/components/icon/ConfirmIcon.vue';
+import RadarIcon from '@/components/icon/RadarIcon.vue';
 import { MEMBER_ACTION, MemberStep } from '@/components/types';
 import { useSceneStore } from '@/stores/scene';
 import { storeToRefs } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const sceneStore = useSceneStore();
-const { updatePlayerStep, confirmAndNext } = sceneStore;
+const { confirmAndNext } = sceneStore;
 const { currentPlayerNameOrNull, playerStep } = storeToRefs(sceneStore);
 
 const hi1Toggle = ref(true);
+let waveTimer: number;
 
-setInterval(() => {
-    hi1Toggle.value = !hi1Toggle.value;
+onMounted(() => {
+    waveTimer = window.setInterval(() => {
+        hi1Toggle.value = !hi1Toggle.value;
+    }, 300);
+});
 
-    console.log('hi1Toggle', hi1Toggle.value);
-}, 300);
+onUnmounted(() => {
+    window.clearInterval(waveTimer);
+});
 
 const name = computed(() => {
     const playerName = currentPlayerNameOrNull.value;

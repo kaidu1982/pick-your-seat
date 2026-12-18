@@ -1,17 +1,17 @@
 <template>
     <div class="seats-n-loads" ref="seatsLoadsRef">
         <div class="left seats">
-            <seat :name="seats[0] ?? null" :direction="'bottom'" />
-            <seat :name="seats[1] ?? null" :direction="'bottom'" />
-            <seat :name="seats[2] ?? null" :direction="'top'" />
-            <seat :name="seats[3] ?? null" :direction="'bottom'" />
-            <seat :name="seats[4] ?? null" :direction="'top'" />
-            <seat :name="seats[5] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[0] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[1] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[2] ?? null" :direction="'top'" />
+            <OfficeSeat :name="seats[3] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[4] ?? null" :direction="'top'" />
+            <OfficeSeat :name="seats[5] ?? null" :direction="'bottom'" />
         </div>
         <div class="roads">
-            <exit />
+            <ExitSign />
             <canvas ref="canvasRef" />
-            <seat :name="seats[12] ?? null" :direction="'bottom'" style="position: absolute; bottom: 140px; left:  220px; transform: translateX(-50%);"/>
+            <OfficeSeat :name="seats[12] ?? null" :direction="'bottom'" style="position: absolute; bottom: 140px; left:  220px; transform: translateX(-50%);"/>
 
             <animate-move
                 class="character-animation"
@@ -24,26 +24,24 @@
             />
         </div>
         <div class="right seats">
-            <seat :name="seats[6] ?? null" :direction="'top'" />
-            <seat :name="seats[7] ?? null" :direction="'bottom'" />
-            <seat :name="seats[8] ?? null" :direction="'top'" />
-            <seat :name="seats[9] ?? null" :direction="'bottom'" />
-            <seat :name="seats[10] ?? null" :direction="'top'" />
-            <seat :name="seats[11] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[6] ?? null" :direction="'top'" />
+            <OfficeSeat :name="seats[7] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[8] ?? null" :direction="'top'" />
+            <OfficeSeat :name="seats[9] ?? null" :direction="'bottom'" />
+            <OfficeSeat :name="seats[10] ?? null" :direction="'top'" />
+            <OfficeSeat :name="seats[11] ?? null" :direction="'bottom'" />
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import Exit from '@/components/exit.vue';
-import { computed, onMounted, ref, type Ref } from 'vue';
-import { ANI_STEP, emitter, useSceneStore } from '@/stores/scene';
+import ExitSign from '@/components/ExitSign.vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { ANI_STEP, useSceneStore } from '@/stores/scene';
 import { storeToRefs } from 'pinia';
 import { MEMBER_ACTION, MemberStep } from '@/components/types';
-import Seat from '@/components/Seat.vue';
+import OfficeSeat from '@/components/OfficeSeat.vue';
 import AnimateMove from '@/components/AnimateMove.vue';
-
-import html2canvas from 'html2canvas';
 
 const sceneStore = useSceneStore();
 const { seatDown } = sceneStore;
@@ -64,8 +62,9 @@ const radiusOnPillRoad = 30;
 const moveVelocity = 100;
 const roadWidth = 16;
 const heightPerSeat = 100;
-const canvasRef: Ref<HTMLCanvasElement | undefined> = ref<HTMLCanvasElement>();
-const seatsLoadsRef: Ref<HTMLElement | undefined> = ref<HTMLElement>();
+const canvasRef = ref<HTMLCanvasElement | null>(null);
+const seatsLoadsRef = ref<HTMLElement | null>(null);
+let drawTimer: number;
 
 const computedAction = computed(() => {
     if (aniStep.value === ANI_STEP.APPEAR) return MEMBER_ACTION.STRAIGHT;
@@ -87,10 +86,10 @@ const seatsYPosition = [
     startYOnPillRoad + radiusOnPillRoad + heightPerSeat * 5 + 10,
 ];
 const width = 440;
-const height = 648;
 
 const canvasDraw = () => {
-    const ctx = (canvasRef.value as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D;
+    const ctx = canvasRef.value?.getContext('2d');
+    if (!ctx) return;
 
     const path = new Path2D();
 
@@ -121,24 +120,22 @@ const canvasDraw = () => {
         move(0.1);
     }
 
-    setTimeout(() => {
-        canvasDraw();
-    }, 100);
+    drawTimer = window.setTimeout(canvasDraw, 100);
 };
 
 onMounted(() => {
-    const canvasEl = canvasRef.value as HTMLCanvasElement;
+    const canvasEl = canvasRef.value;
+    if (!canvasEl) return;
     const devicePixelRatio = window.devicePixelRatio ?? 1;
     canvasEl.width = devicePixelRatio * canvasEl.clientWidth;
     canvasEl.height = devicePixelRatio * canvasEl.clientHeight;
 
-    const mainContext = (canvasRef.value as HTMLCanvasElement).getContext(
-        '2d'
-    ) as CanvasRenderingContext2D;
-
-    mainContext.scale(devicePixelRatio, devicePixelRatio);
-
+    canvasEl.getContext('2d')?.scale(devicePixelRatio, devicePixelRatio);
     canvasDraw();
+});
+
+onUnmounted(() => {
+    window.clearTimeout(drawTimer);
 });
 
 const move = (tpf: number) => {
@@ -228,32 +225,27 @@ const position = computed(() => {
     };
 });
 
-onMounted(() => {
-    emitter.on('saveImage', () => {
-        saveImage();
-    });
-});
 const saveImage = async () => {
     try {
-        if (seatsLoadsRef.value) {
-            const element = seatsLoadsRef.value;
-            const thumbnailWidth = 872;
-            const scale = thumbnailWidth / element.offsetWidth;
-            const canvas = await html2canvas(element, {
-                scale: scale,
-                backgroundColor: '#e8cb8b'
-            });
-            const dataURL = canvas.toDataURL('image/png');
-            const fileName = `jennifer-rnd-seats.png`;
-            const downloadLink = document.createElement('a');
-            downloadLink.href = dataURL;
-            downloadLink.download = fileName;
-            downloadLink.click();
-        }
+        const { default: html2canvas } = await import('html2canvas');
+        const element = seatsLoadsRef.value;
+        if (!element) return;
+
+        const thumbnailWidth = 872;
+        const canvas = await html2canvas(element, {
+            scale: thumbnailWidth / element.offsetWidth,
+            backgroundColor: '#e8cb8b'
+        });
+        const downloadLink = document.createElement('a');
+        downloadLink.href = canvas.toDataURL('image/png');
+        downloadLink.download = 'jennifer-rnd-seats.png';
+        downloadLink.click();
     } catch (e) {
         console.error('can not save image', e);
     }
 };
+
+defineExpose({ saveImage });
 </script>
 
 <style lang="scss" scoped>

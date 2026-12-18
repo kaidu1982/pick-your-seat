@@ -7,7 +7,7 @@
                 <div>모두 자리를 찾으셨네요.</div>
                 <div>다음에 또 만나요.</div>
             </div>
-            <div class="round-button" @click="saveImage">
+            <div class="round-button" @click="$emit('saveImage')">
                 이미지 내려받기
             </div>
             <div class="round-button" @click="reset">
@@ -17,25 +17,25 @@
     </div>
 </template>
 <script setup lang="ts">
-import { VBtn } from 'vuetify/components/VBtn';
 import { onMounted, onUnmounted, ref } from 'vue';
-import { emitter, useSceneStore } from '@/stores/scene';
+import { playSound } from '@/audio';
+import { useSceneStore } from '@/stores/scene';
 
+defineEmits<{ saveImage: [] }>();
 const { reset } = useSceneStore();
-const saveImage = () => {
-    emitter.emit('saveImage');
-};
 const sound = new Audio('./sound/applause-clapping.wav');
 const show = ref(false);
+let showTimer: number;
 onMounted(() => {
-    setTimeout(() => {
+    showTimer = window.setTimeout(() => {
         show.value = true;
     }, 100);
-    sound.play();
+    void playSound(sound);
 });
 
 onUnmounted(() => {
-    show.value = false;
+    window.clearTimeout(showTimer);
+    sound.pause();
 });
 </script>
 <style lang="scss" scoped>

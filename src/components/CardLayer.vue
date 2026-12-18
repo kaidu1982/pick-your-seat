@@ -8,6 +8,7 @@
 import type { Card } from '@/components/types';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useSceneStore } from '@/stores/scene';
+import { playSound } from '@/audio';
 
 const sceneStore = useSceneStore();
 
@@ -20,15 +21,17 @@ const props = defineProps<{
 }>();
 
 const show = ref(false);
+let showTimer: number;
 onMounted(() => {
-    setTimeout(() => {
+    showTimer = window.setTimeout(() => {
         show.value = true;
-        sound.play();
+        void playSound(sound);
     }, 100);
 });
 
 onUnmounted(() => {
-    show.value = false;
+    window.clearTimeout(showTimer);
+    sound.pause();
 });
 
 const svgPath = computed(() => `./card/${props.card}.svg`);

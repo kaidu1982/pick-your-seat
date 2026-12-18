@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import Intro from '@/scene/Intro.vue';
+import IntroScene from '@/scene/IntroScene.vue';
+import OfficeScene from '@/scene/OfficeScene.vue';
 import { useSceneStore } from '@/stores/scene';
 import { storeToRefs } from 'pinia';
 import { SceneStep } from '@/components/types';
-import Office from '@/scene/Office.vue';
-const sceneStore = useSceneStore();
-const { sceneStep } = storeToRefs(sceneStore);
+
+const { sceneStep } = storeToRefs(useSceneStore());
 </script>
 
 <template>
     <div id="main">
-        <intro v-if="SceneStep.Intro === sceneStep" />
-        <office v-else-if="SceneStep.Office === sceneStep" />
+        <IntroScene v-if="SceneStep.Intro === sceneStep" />
+        <OfficeScene v-else-if="SceneStep.Office === sceneStep" />
     </div>
 </template>
 

@@ -2,8 +2,6 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type { Card, MemberName } from '@/components/types';
 import { EVENT_CARD, MemberStep, SceneStep } from '@/components/types';
-import { Vector2D } from '@/components/Vector';
-import mitt from 'mitt';
 
 export const SEATS_CARD = [
     EVENT_CARD.INDEPENDENT,
@@ -31,24 +29,24 @@ export const ANI_STEP = {
     MOVE_UP_TO_SPECIAL_SEAT: 7,
     STOP: 8
 };
-export const emitter = mitt();
-const bgmAudio = new Audio('./sound/playing-in-color.mp3');
+
 export const useSceneStore = defineStore('scene', () => {
-    const sceneStep = ref<SceneStep>(0);
-    const playerStep = ref<MemberStep>(0);
-    const aniStep = ref<number>(0);
+    const sceneStep = ref(SceneStep.Intro);
+    const playerStep = ref(MemberStep.Ready);
+    const aniStep = ref(ANI_STEP.APPEAR);
     const goingSeatIndex = ref<number>(-1);
     const cardOrNull = ref<Card | null>(null);
 
     const currentPlayerNameOrNull = ref<MemberName | null>(null);
-    const currentPlayerPosition = ref<Vector2D>(new Vector2D(220, 0));
-    const seats = ref<(MemberName | null)[]>(Array(13).fill(null));
+    const currentPlayerPosition = ref({ x: 220, y: 0 });
+    const seats = ref<(MemberName | null)[]>(Array(SEATS_CARD.length).fill(null));
 
     const reset = () => {
-        sceneStep.value = 0;
-        playerStep.value = 0;
-        aniStep.value = 0;
-        goingSeatIndex.value = 0;
+        sceneStep.value = SceneStep.Intro;
+        playerStep.value = MemberStep.Ready;
+        aniStep.value = ANI_STEP.APPEAR;
+        goingSeatIndex.value = -1;
+        currentPlayerNameOrNull.value = null;
         cardOrNull.value = null;
         initPlayerPosition();
         seats.value.fill(null);
@@ -63,11 +61,11 @@ export const useSceneStore = defineStore('scene', () => {
     const randomChoiceIndex = () => {
         const emptySeats = seats.value
             .map((seat, index) => (seat === null ? index : null))
-            .filter((seat) => seat !== null) as number[];
+            .filter((seat) => seat !== null);
 
         if (emptySeats.length > 0) {
             const randomIndex = emptySeats[Math.floor(Math.random() * emptySeats.length)];
-            
+
             if (randomIndex !== undefined) {
                 goingSeatIndex.value = randomIndex;
             }
@@ -79,7 +77,6 @@ export const useSceneStore = defineStore('scene', () => {
         playerStep.value = MemberStep.Found;
 
         cardOrNull.value = SEATS_CARD[goingSeatIndex.value] ?? null;
-        bgmAudio.pause();
     };
 
     const confirmAndNext = () => {
@@ -92,10 +89,6 @@ export const useSceneStore = defineStore('scene', () => {
 
     const updatePlayerStep = (step: MemberStep) => {
         playerStep.value = step;
-        if (step === MemberStep.Finding) {
-            bgmAudio.currentTime = 0;
-            bgmAudio.play();
-        }
     };
     const selectPlayerNameOrNull = (name: MemberName | null) => {
         if (currentPlayerNameOrNull.value === name) currentPlayerNameOrNull.value = null;
@@ -107,9 +100,7 @@ export const useSceneStore = defineStore('scene', () => {
         currentPlayerPosition.value.y = 0;
     };
 
-    const seatsFull = computed((): boolean => {
-        return seats.value.filter((seat: MemberName | null) => seat === null).length === 0;
-    });
+    const seatsFull = computed(() => !seats.value.includes(null));
 
     return {
         sceneStep,

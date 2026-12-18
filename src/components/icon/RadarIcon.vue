@@ -6,21 +6,16 @@
 </template>
 
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue';
-let timeoutId: any = undefined;
-const count = ref<number>(0);
+import { onMounted, onUnmounted, ref } from 'vue';
 
-const addCount = () => {
-    count.value++;
+const count = ref(1);
+let timer: number;
 
-    timeoutId = setTimeout(addCount, 1000);
-};
-
-onUnmounted(() => {
-    clearTimeout(timeoutId);
+onMounted(() => {
+    timer = window.setInterval(() => count.value++, 1000);
 });
 
-addCount();
+onUnmounted(() => window.clearInterval(timer));
 </script>
 
 <style scoped>

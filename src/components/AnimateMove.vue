@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { MEMBER_ACTION, type Action, type MemberName } from '@/components/types';
 
 const animateIndex = ref(0);
@@ -28,13 +28,16 @@ const props = defineProps<{
     height: number;
 }>();
 
-setInterval(() => {
-    if (animateIndex.value >= 3) {
-        animateIndex.value = 0;
-    } else {
-        animateIndex.value++;
-    }
-}, 300);
+let frameTimer: number;
+onMounted(() => {
+    frameTimer = window.setInterval(() => {
+        animateIndex.value = (animateIndex.value + 1) % 4;
+    }, 300);
+});
+
+onUnmounted(() => {
+    window.clearInterval(frameTimer);
+});
 
 const svgPath1 = computed(() => `./animate/${props.name}_${props.action}_1.svg`);
 const svgPath2 = computed(() => `./animate/${props.name}_${props.action}_2.svg`);
