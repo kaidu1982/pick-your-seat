@@ -1,5 +1,8 @@
 # pick-your-seat
 
+> [!NOTE]
+> 이 저장소는 구 버전입니다. 새로운 3D 버전은 [https://jennifersoft.github.io/pick-your-seat/](https://jennifersoft.github.io/pick-your-seat/)에서 퍼블리싱되고 있습니다.
+
 제니퍼소프트 3층 R&D의 13명에게 중복 없이 자리를 배정하는 [자리 뽑기 게임](https://kaidu1982.github.io/pick-your-seat/)입니다. 추첨이 끝나면 좌석표를 PNG로 저장할 수 있습니다.
 
 ## 로컬 실행
