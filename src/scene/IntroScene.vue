@@ -1,5 +1,16 @@
 <template>
     <div class="intro">
+        <header class="version-banner" aria-label="새 버전 안내">
+            <span class="badge">구 버전</span>
+            <p class="banner-text">
+                이 게임은 구 버전입니다. 새로운 3D 버전을 이용해 보세요.
+            </p>
+            <a class="banner-link" :href="NEW_VERSION_URL">
+                새 3D 버전으로 이동
+                <span aria-hidden="true">→</span>
+            </a>
+        </header>
+
         <div class="contents">
             <div class="message">
                 <div>3층 R&D에 오신것을 환영합니다.</div>
@@ -11,14 +22,25 @@
                 시작하기
             </div>
         </div>
-        <img src="/etc/flower.svg" style="position: absolute; bottom: 10%; left: 150px;" />
-        <img src="/etc/lego.svg" style="position: absolute; top: 8%; left: 350px;" />
-        <img src="/etc/lamp.svg" style="position: absolute; top: 40%; right: 50px;" />
-        <img src="/etc/keyboard.svg" style="position: absolute; bottom: 10%; left: 55%;" />
+        <img
+            src="/etc/flower.svg"
+            alt=""
+            style="position: absolute; bottom: 10%; left: 150px;"
+        />
+        <img src="/etc/lego.svg" alt="" style="position: absolute; top: 8%; left: 350px;" />
+        <img src="/etc/lamp.svg" alt="" style="position: absolute; top: 40%; right: 50px;" />
+        <img
+            src="/etc/keyboard.svg"
+            alt=""
+            style="position: absolute; bottom: 10%; left: 55%;"
+        />
     </div>
 </template>
 <script setup lang="ts">
 import { useSceneStore } from '@/stores/scene';
+
+const NEW_VERSION_URL = 'https://jennifersoft.github.io/pick-your-seat/';
+
 const sceneStore = useSceneStore();
 const { nextSceneStep } = sceneStore;
 
@@ -32,6 +54,82 @@ const start = () => {
     width: 100%;
     height: 100%;
     position: relative;
+
+    > img {
+        pointer-events: none;
+    }
+
+    > .version-banner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 14px;
+        padding: 12px 20px;
+        background: rgba(20, 20, 22, 0.94);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(8px);
+        text-align: center;
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 212, 102, 0.15);
+            border: 1px solid rgba(255, 212, 102, 0.35);
+            color: #ffd466;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .banner-text {
+            color: #f4f4f5;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .banner-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-block-size: 32px;
+            padding: 5px 14px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: #ffd466;
+            color: #141416;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.15s ease;
+
+            &:hover {
+                background: #ffe18c;
+            }
+
+            &:focus-visible {
+                outline: 2px solid #ffffff;
+                outline-offset: 2px;
+            }
+
+            @media (pointer: coarse) {
+                min-block-size: 40px;
+                padding: 8px 16px;
+            }
+        }
+    }
+
     > .contents {
         position: fixed;
         top: 50%;

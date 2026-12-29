@@ -10,6 +10,15 @@ test('13명의 자리 뽑기, 좌석표 PNG 저장, 새 게임 시작', async ({
     await page.clock.install();
     await page.goto('./');
 
+    const newVersionBanner = page.getByRole('banner', { name: '새 버전 안내' });
+    await expect(newVersionBanner).toContainText('이 게임은 구 버전입니다.');
+    const newVersionLink = newVersionBanner.getByRole('link', { name: '새 3D 버전으로 이동' });
+    await expect(newVersionLink).toBeVisible();
+    await expect(newVersionLink).toHaveAttribute(
+        'href',
+        'https://jennifersoft.github.io/pick-your-seat/'
+    );
+
     const start = page.getByText('시작하기', { exact: true });
     const members = page.locator('.member-item');
     const emptySeats = page.locator('img[src*="/seat/empty_"]');
